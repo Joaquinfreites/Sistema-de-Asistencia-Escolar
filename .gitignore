@@ -1,0 +1,14 @@
+# Credenciales locales de Firebase
+firebase-config.js
+
+# Respaldos locales con datos reales
+asistencia_escuela_backup_*.json
+*.backup.json
+
+# Variables de entorno
+.env
+.env.local
+
+# Archivos temporales del sistema operativo
+.DS_Store
+Thumbs.db

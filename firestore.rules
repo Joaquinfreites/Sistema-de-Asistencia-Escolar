@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Verifica que la solicitud provenga únicamente del usuario administrador autorizado.
+    // Reemplazá "REEMPLAZAR_CON_TU_ADMIN_UID" por el UID real en Firebase Console > Authentication > Users.
+    function isAdmin() {
+      return request.auth != null && request.auth.uid == "REEMPLAZAR_CON_TU_ADMIN_UID";
+    }
+
+    // 1. Configuración global (ciclo lectivo y feriados):
+    // - get: permitido sin autenticación para que la vista familiar cargue fechas y feriados.
+    // - list y write: restringidos exclusivamente al administrador.
+    match /config/global {
+      allow get: if true;
+      allow list, write: if isAdmin();
+    }
+
+    // 2. Alumnos y registros de asistencia:
+    // - get: permitido sin autenticación para consultar un alumno puntual mediante su enlace único (?alumno=<id>).
+    // - list, create, update y delete: restringidos exclusivamente al administrador.
+    match /alumnos/{alumnoId} {
+      allow get: if true;
+      allow list, create, update, delete: if isAdmin();
+    }
+
+    // 3. Carpetas de cursos:
+    // Lectura y escritura permitidas únicamente al administrador.
+    match /cursos/{cursoId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Bloqueo por defecto para cualquier otra colección o documento.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
